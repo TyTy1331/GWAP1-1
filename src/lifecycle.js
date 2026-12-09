@@ -54,7 +54,7 @@ function advanceManaged(l, c) {
 // aplus / pullback / managed / skip feed the rule-test scoreboard (A+ only, pullbacks, the BE rule).
 // rr: reward-to-risk of the real TP (1 except imbalance plays, whose TP is the imbalance's far edge).
 const result = (l, outcome, t, extra = {}) => ({ id: l.id, pair: l.pair, tf: l.tf, dir: l.dir, outcome: l.muted ? 'muted' : outcome, formed: l.formedClose, tapped: l.tapTime, closed: t,
-  aplus: l.internal?.dir === l.dir && l.external?.dir === l.dir, pullback: Boolean(l.internal && l.external && isPullback(l.dir, l.internal, l.external)), managed: l.managedResult,
+  aplus: l.internal?.dir === l.dir && l.external?.dir === l.dir, pullback: Boolean(l.internal && l.external && isPullback(l.dir, l.internal, l.external)), managed: l.managedResult, best: Boolean(l.best),
   ...(l.imb ? { rr: Math.round((Math.abs(l.setup.tp - l.level) / Math.abs(l.level - l.setup.stop)) * 10) / 10 } : {}),
   ...(l.skipReason ? { skip: l.skipReason } : {}),
   ...extra, ...(silent(l) ? { shadow: true } : {}), ...(l.playType ? { play: l.playType } : {}) });

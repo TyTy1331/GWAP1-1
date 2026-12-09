@@ -69,7 +69,7 @@ If the run fails with a TradingView error, GitHub's servers may be blocked from 
 
 | Message | Meaning |
 |---|---|
-| 🟢 BUY / 🔴 SELL | A valid no-wick formed: trade number, pair, trend, session and tap deadline. Entry, stop and TP are left to you. ⭐ A+ = fully aligned; 🔄 CHoCH = GER40 change-of-character setup |
+| 🟢 BUY / 🔴 SELL | A valid no-wick formed: trade number, pair, trend, session and tap deadline. Entry, stop and TP are left to you. 🏆 BEST = the best-tested setup (below); ⭐ A+ = fully aligned; 🔄 CHoCH = GER40 change-of-character setup |
 | 🧪 DA PLAY (experimental) | A counter-trend no-wick right after price held a **decision area** (see below). Only 1 BOS on the 15m against the 4H. Stop sits just beyond the DA. Tracked separately from normal setups |
 | 🌀 IMBALANCE PLAY | Bard's imbalance rule: only 1 BOS against the 4H, but an unfilled imbalance sits right in front of the trade with no swing in the way. TP is the imbalance's far edge (at least 1:1, capped at 2R), shown in the alert. Counted with normal trades; journal `play_type = imbalance` |
 | 📍 Pre-entry | The no-wick sits in the first half of its leg (near the pivot), where Bard enters early because price rarely comes all the way back. The line gives the 50% level of the leg |
@@ -126,6 +126,7 @@ The bot watches **AUDUSD, GBPUSD, AUDJPY, AUDCAD and USDCAD** (OANDA, 15m; AUDCA
 
 - **Hours:** **22:00–05:00 SAST is a no-trade zone.** No-wicks that form then, and taps that happen then, are not alerted; they are tracked quietly for the journal. The session name in an alert (Asia / London / New York) is only a label. Red-folder news mutes from 1 hour before to 1 hour after (Bard's rule; it was ±30 minutes until Nov 26, 2026).
 - **Trend:** with the 4H, 1 BOS on the 15m in the trade's direction is enough. Trading against the 4H needs 2 BOS in a row. Since Nov 26, 2026 **pullbacks** (with the 4H while the 15m has 1 BOS against) are not alerted, because Bard needs both trends to agree. They are still tracked silently, and the weekly rule tests show how they would have done. **GER40 keeps pullbacks** (alerts say "aligned (pullback: 1 BOS against)") as well as its 🔄 CHoCH setups.
+- **🏆 BEST:** since Dec 9, 2026 the title carries `🏆 BEST` (and a line saying why) when a normal alert goes **with the 5-day momentum** (the last daily close vs the close 5 days before), is **not in the London session**, has a **stop of 10+ pips** (40 points on GER40) and **no untapped 1H no-wick against it**. In the Dec 9 deep dive these won 64% (+0.29R a trade, 95 live trades, steady in both halves) and 60% in a 3-month backtest, against about 50% for all alerts. Alerts against the 5-day momentum went 39%. Not used for BTCUSD (untested). The journal has `momentum_5d` and `best_setup` columns, and the weekly rule tests show "Only 🏆 best setups" so you can watch it keep (or lose) its edge.
 - **⭐ A+:** the alert title carries `⭐ A+` when the 15m and the 4H trend both point the trade's way (no pullback, not against the 4H). In the Nov 4–25 journal these won 65% (+0.29R a trade) vs 38% when against the 4H. The tag stays on the tap, result and break-even messages. GER40 uses its own timeframes (5m/1H). On BTCUSD, A+ means the 1H, 4H and 1D all agree.
 
 ## How stops and warnings work

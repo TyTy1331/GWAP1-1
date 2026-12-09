@@ -18,6 +18,19 @@ const nextNum = (state) => { const n = state.nextNum ?? 1; state.nextNum = n + 1
 
 const floorTo = (t, tf) => Math.floor(t / tf) * tf;
 
+// 5-day momentum: the last completed daily close vs the close five days before it ('bull', 'bear' or null).
+export function momentum5(daily, t) {
+  const d = (daily ?? []).filter((c) => c.time + TF.D1 <= t);
+  if (d.length < 6) return null;
+  const m = Math.sign(d.at(-1).close - d.at(-6).close);
+  return m > 0 ? 'bull' : m < 0 ? 'bear' : null;
+}
+
+// 🏆 Best setup, from the Dec 2026 deep dive (live 95 trades 64% +0.29R/trade; backtest 215 trades 60% +0.20R):
+// a normal alert with the 5-day momentum, outside London, a stop of 10+ pips and no 1H no-wick against it.
+export const isBest = ({ mom, dir, session, setup, inst, htfAgainst }) => mom === dir && session !== 'London'
+  && Boolean(setup) && Math.abs(setup.entry - setup.stop) >= 10 * inst.unit - 1e-9 && !htfAgainst;
+
 // BTCUSD's verdict: valid only inside your hours, away from red-folder news, with a stop, and when the no-wick's
 // own timeframe and both external trends (4H, 1D) point the trade's way. Returns null (valid) or the reason.
 export function verdict({ dir, inst, trends, session, muted, setup }) {
@@ -128,6 +141,11 @@ export function processPair(state, pair, data, until, news) {
       level.htfAgainst = higherAgainst({ dir, higher: data[TF_KEY[htf]], higherTf: htf, trend: aHigher[htf] && trendAt(aHigher[htf].bos, it.t), base: candles, baseTf: inst.tf, t: it.t });
       if (level.htfAgainst) level.htfAgainst.tf = htf;
       if (inWindow(it.t, config.nyOpen)) level.nyOpen = true;
+      if (!inst.verdict) { // tested on forex and GER40 only
+        const mom = momentum5(data.d1, it.t);
+        level.mom5 = mom ? (mom === dir ? 'with' : 'against') : null;
+        if (!reason && !zone && !imb && !choch && isBest({ mom, dir, session, setup, inst, htfAgainst: level.htfAgainst })) level.best = true;
+      }
       state.levels.push(level);
       if (reason) {
         skipped.push({ time: it.t, dir, level: it.c.open, reason });
@@ -212,7 +230,7 @@ export async function runOnce({ now = Math.floor(Date.now() / 1000), env = proce
         latestData = Math.max(latestData ?? 0, m1.at(-1).time + 60);
         const data = { m1 };
         if (floorTo(pUntil, inst.tf) > ps.last15) {
-          for (const tf of new Set([inst.tf, ...inst.ups, inst.ext, ...(inst.ext2 ? [inst.ext2] : []), ...(inst.da ? [TF.M30] : [])])) data[TF_KEY[tf]] = await get(tf, 500);
+          for (const tf of new Set([inst.tf, ...inst.ups, inst.ext, TF.D1, ...(inst.ext2 ? [inst.ext2] : []), ...(inst.da ? [TF.M30] : [])])) data[TF_KEY[tf]] = await get(tf, 500);
         }
         const { events, skipped } = processPair(state, pair, data, pUntil, state.news);
         for (const e of events) enqueue(state, e.id, formatEvent(e, e.ctx), buttons(e));

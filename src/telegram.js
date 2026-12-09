@@ -25,7 +25,7 @@ const trend = (t) => (t.dir ? `${t.dir === 'bull' ? 'bullish' : 'bearish'} (${t.
 // A+: the internal and external trend both point the trade's way (journal Nov 4–25: 65% vs 38% when against).
 // BTCUSD also needs its second external trend (1D) to agree.
 export const aPlus = (l) => l.internal?.dir === l.dir && l.external?.dir === l.dir && (l.external2 === undefined || l.external2?.dir === l.dir);
-const title = (l) => `<b>${head(l)} ${TF_LABEL[l.tf]} ${side(l.dir)}${aPlus(l) ? ' ⭐ A+' : ''}${l.choch ? ' 🔄 CHoCH' : ''}</b>`;
+const title = (l) => `<b>${head(l)} ${TF_LABEL[l.tf]} ${side(l.dir)}${l.best ? ' 🏆 BEST' : ''}${aPlus(l) ? ' ⭐ A+' : ''}${l.choch ? ' 🔄 CHoCH' : ''}</b>`;
 
 // A titled block, or nothing when it has no lines. Blocks are separated by a blank line.
 const block = (heading, lines) => (lines.length ? [heading, ...lines].join('\n') : '');
@@ -67,7 +67,8 @@ export function formatEvent(e, ctx = {}) {
           ...(da ? [`Held the decision area ${l.daZone.lo}–${l.daZone.hi}`] : []),
           ...(l.imb ? [`🌀 Unfilled imbalance right ahead at ${l.imb.from}–${l.imb.to}: TP at its far edge (${l.setup.tp}, ${rr}R)`] : []),
           ...(l.choch ? [`🔄 Change of character setup: first ${TF_LABEL[inst.tf]} BOS against the ${TF_LABEL[inst.ext]}`] : []),
-          ...(verdict ? [verdict] : [])].join('\n'),
+          ...(verdict ? [verdict] : []),
+          ...(l.best ? ['🏆 Best setup: with the 5-day momentum, outside London, stop 10+ pips, no 1H no-wick against (64% wins in testing)'] : [])].join('\n'),
         checks.join('\n'),
         block('📊 <b>Trend</b>', trends),
         `🕒 ${esc(l.session)} session · tap window closes ${clock(l.deadline)}`,

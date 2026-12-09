@@ -191,6 +191,7 @@ export function testsText(state, now, days = 30) {
   };
   subset('Only A+ alerts', (r) => r.aplus);
   subset('Without pullback alerts', (r) => !r.pullback);
+  subset('Only 🏆 best setups', (r) => r.best);
   // Pullbacks stopped alerting on 2026-11-26 (not Bard's rule, except GER40); they are still tracked silently.
   const skipped = state.results.filter((r) => r.shadow && r.skip?.startsWith('pullback') && r.closed > since && ['won', 'lost', 'closed'].includes(r.outcome));
   if (skipped.length) {
